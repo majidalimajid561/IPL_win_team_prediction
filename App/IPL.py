@@ -11,7 +11,7 @@ st.set_page_config(
 # ---------- Load model ----------
 @st.cache_resource
 def load_model():
-    return joblib.load("Models\ipl_pred_model.pkl")
+    return joblib.load("Models/ipl_pred_model.pkl")
 
 model =load_model()
 # ---------- Header ----------

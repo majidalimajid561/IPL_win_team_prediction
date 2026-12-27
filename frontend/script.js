@@ -1,5 +1,5 @@
 // ===== Settings: change API_BASE after you deploy the backend =====
-const API_BASE = "http://127.0.0.1:8000";   // no "/" at the end
+const API_BASE = "https://ipl-win-team-prediction.vercel.app";   // no "/" at the end
 const PREDICT_PATH = "/predition";             // must match the route in main.py
 const REQUEST_TIMEOUT_MS = 60000;            // a sleeping server can be slow
 

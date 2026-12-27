@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPL Chase Predictor</title>
+  <meta name="description" content="A practice machine learning app that estimates each team's chance of winning an IPL run chase.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <span class="mark">IPL Chase Predictor</span>
+    <span id="apiStatus" class="status" data-state="checking" role="status">Checking API…</span>
+  </header>
+
+  <main>
+    <h1>Who wins this run chase?</h1>
+    <p class="lead">Set up the match. A model trained on past IPL matches estimates each team's chance.</p>
+
+    <section class="matchup" aria-hidden="true">
+      <div class="side bat">
+        <p class="role" id="roleBat">Chasing</p>
+        <h2 id="nameBat">Mumbai Indians</h2>
+      </div>
+      <div class="side bowl">
+        <p class="role" id="roleBowl">Defending</p>
+        <h2 id="nameBowl">Chennai Super Kings</h2>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <form id="matchForm" novalidate>
+        <div class="field">
+          <div class="field-head">
+            <label for="batting_team">Batting team, chasing</label>
+            <button type="button" id="swapBtn" class="link">Swap teams</button>
+          </div>
+          <select id="batting_team" name="batting_team" required></select>
+          <small class="error" aria-hidden="true"></small>
+        </div>
+
+        <div class="field">
+          <label for="bowling_team">Bowling team, defending</label>
+          <select id="bowling_team" name="bowling_team" required></select>
+          <small class="error" data-for="bowling_team"></small>
+        </div>
+
+        <div class="field">
+          <label for="city">City</label>
+          <select id="city" name="city" required></select>
+          <small class="error" data-for="city"></small>
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="target">Target</label>
+            <input id="target" name="target" type="number" step="1" min="1" max="300" inputmode="numeric" placeholder="For example, 187" required>
+            <small class="error" data-for="target"></small>
+          </div>
+          <div class="field">
+            <label for="curr_score">Current score</label>
+            <input id="curr_score" name="curr_score" type="number" step="1" min="0" max="300" inputmode="numeric" placeholder="For example, 120" required>
+            <small class="error" data-for="curr_score"></small>
+          </div>
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="overs">Overs completed</label>
+            <input id="overs" name="overs" type="number" step="1" min="0" max="19" inputmode="numeric" placeholder="0 to 19" required>
+            <small class="error" data-for="overs"></small>
+          </div>
+          <div class="field">
+            <label for="balls">Balls this over</label>
+            <input id="balls" name="balls" type="number" step="1" min="0" max="5" value="0" inputmode="numeric" required>
+            <small class="error" data-for="balls"></small>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Wickets lost</legend>
+          <div class="chips" id="wicketChips"></div>
+          <small class="error" data-for="wickets"></small>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" id="predictBtn">Predict</button>
+          <button type="button" id="sampleBtn" class="quiet">Sample chase</button>
+          <button type="reset" class="quiet">Clear</button>
+        </div>
+      </form>
+
+      <section class="board" aria-label="Prediction">
+        <h2 class="board-title">Win probability</h2>
+
+        <div class="odds">
+          <div class="odd">
+            <span class="pct" id="batPct">—</span>
+            <span class="code code-bat" id="batCode">MI</span>
+          </div>
+          <div class="odd odd-right">
+            <span class="pct" id="bowlPct">—</span>
+            <span class="code code-bowl" id="bowlCode">CSK</span>
+          </div>
+        </div>
+
+        <div class="barwrap">
+          <div class="bar" id="probBar" data-state="idle" role="img" aria-label="No prediction yet">
+            <span class="seg seg-bat" id="segBat"></span>
+            <span class="seg seg-bowl" id="segBowl"></span>
+          </div>
+        </div>
+
+        <p class="verdict" id="verdict" aria-live="polite">Fill in the match details, then select Predict.</p>
+
+        <div class="facts">
+          <div><span class="num" id="factRuns">—</span><span class="cap">Runs needed</span></div>
+          <div><span class="num" id="factBalls">—</span><span class="cap">Balls left</span></div>
+          <div><span class="num" id="factWickets">—</span><span class="cap">Wickets in hand</span></div>
+        </div>
+
+        <div class="rates">
+          <div class="rate">
+            <div class="rate-head"><span>Needed per over</span><b id="rrrVal">—</b></div>
+            <div class="track"><span class="fill fill-bowl" id="rrrFill"></span></div>
+          </div>
+          <div class="rate">
+            <div class="rate-head"><span>Scoring per over</span><b id="crrVal">—</b></div>
+            <div class="track"><span class="fill fill-bat" id="crrFill"></span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="note">This is a learning project. The estimate is a pattern learned from past matches, not a promise about the real result. Team colours are approximate and the teams are not affiliated with this project.</p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

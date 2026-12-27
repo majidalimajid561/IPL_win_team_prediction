@@ -11,7 +11,7 @@ st.set_page_config(
 # ---------- Load model ----------
 @st.cache_resource
 def load_model():
-    return joblib.load("Models/ipl_pred_model.pkl")
+    return joblib.load("../Models/ipl_pred_model.pkl")
 
 model =load_model()
 # ---------- Header ----------
@@ -44,7 +44,7 @@ col1 ,col2,col3,col4 =st.columns(4)
 with col1:
  traget=st.number_input("Tager Score")
 with col2:
-   score=st.number_input("Score")
+   curr_score=st.number_input("Score")
 with col3:
    over=st.number_input("Over Completed")
 with col4:
@@ -53,16 +53,15 @@ if  st.button("probability"):
    
    balls_left=120-(over*6)
 
-   runs_left=traget-score
+   runs_left=traget-curr_score
 
-   crr=score/over
+   crr=curr_score/over
 
    rrr=(runs_left*6)/balls_left
 
    wicktes=10-wickets
 
-   input_df=pd.DataFrame(
-      {
+   input_df=pd.DataFrame({
          'batting_team':[batting_team],
          'bowling_team':[bolling_team],
          'city':[city],
@@ -72,11 +71,11 @@ if  st.button("probability"):
          'total_runs_x':[traget],
          'crr':[crr],
          'rrr':[rrr]
-      }
-   )
+      })
    result=model.predict_proba(input_df)
-   loss=result[0][0]
    win=result[0][1]
+   loss=result[0][0]
+   
 
    st.text(f"{batting_team} win probability: {str(round(win*100))}%")
    st.text(f"{bolling_team} win probability: {str(round(loss*100))}%")
